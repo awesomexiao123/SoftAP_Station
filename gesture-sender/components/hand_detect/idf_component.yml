@@ -1,0 +1,10 @@
+# IDF Component Manager Manifest for Hand Detection
+# This component depends on ESP-DL for neural network inference
+
+version: "0.1.0"
+description: "Hand detection model using ESPDet neural network"
+
+dependencies:
+  # ESP-DL provides the core ML inference engine
+  espressif/esp-dl:
+    version: ">=3.2.0"

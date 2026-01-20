@@ -1,0 +1,60 @@
+# Kconfig for Hand Detection Model
+# Configure model selection and storage location
+
+menu "Hand Detection Model"
+
+    config FLASH_ESPDET_PICO_224_224_HAND
+        bool "Include ESPDet Pico 224x224 model"
+        depends on !HAND_DETECT_MODEL_IN_SDCARD
+        default y
+        help
+            Include the ESPDet Pico hand detection model (224x224 input).
+            Model size: ~486 KB
+
+    choice
+        prompt "Default model"
+        default ESPDET_PICO_224_224_HAND
+        help
+            Select the default hand detection model.
+
+        config ESPDET_PICO_224_224_HAND
+            bool "ESPDet Pico 224x224"
+            depends on HAND_DETECT_MODEL_IN_SDCARD || FLASH_ESPDET_PICO_224_224_HAND
+    endchoice
+
+    config DEFAULT_HAND_DETECT_MODEL
+        int
+        default 0 if ESPDET_PICO_224_224_HAND
+
+    choice
+        prompt "Model storage location"
+        default HAND_DETECT_MODEL_IN_FLASH_RODATA
+        help
+            Where to store the hand detection model.
+            - flash_rodata: Embedded in application binary (fastest)
+            - flash_partition: Separate flash partition
+            - sdcard: External SD card
+
+        config HAND_DETECT_MODEL_IN_FLASH_RODATA
+            bool "Flash RODATA (embedded)"
+        config HAND_DETECT_MODEL_IN_FLASH_PARTITION
+            bool "Flash partition"
+        config HAND_DETECT_MODEL_IN_SDCARD
+            bool "SD card"
+    endchoice
+
+    config HAND_DETECT_MODEL_LOCATION
+        int
+        default 0 if HAND_DETECT_MODEL_IN_FLASH_RODATA
+        default 1 if HAND_DETECT_MODEL_IN_FLASH_PARTITION
+        default 2 if HAND_DETECT_MODEL_IN_SDCARD
+
+    config HAND_DETECT_MODEL_SDCARD_DIR
+        string "SD card model directory"
+        default "models/s3" if IDF_TARGET_ESP32S3
+        default "models/p4" if IDF_TARGET_ESP32P4
+        depends on HAND_DETECT_MODEL_IN_SDCARD
+        help
+            Directory path relative to SD card mount point.
+
+endmenu

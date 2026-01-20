@@ -1,0 +1,11 @@
+# IDF Component Manager Manifest for Hand Gesture Recognition
+# This component depends on hand_detect for detection results
+
+version: "0.1.0"
+description: "Hand gesture classification using MobileNetV2 neural network"
+
+dependencies:
+  # Hand detection component (local)
+  espressif/hand_detect:
+    version: ">=0.1.0"
+    override_path: "../hand_detect"

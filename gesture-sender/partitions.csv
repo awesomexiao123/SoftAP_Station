@@ -1,0 +1,12 @@
+# Partition Table for Gesture Sender
+# This table allocates flash memory for the application and data
+#
+# Name,       Type, SubType,  Offset,   Size,   Flags
+# ---------------------------------------------------------
+# nvs:        Non-volatile storage for WiFi credentials, etc.
+# phy_init:   PHY calibration data for WiFi/Bluetooth
+# factory:    Main application binary (4MB to fit ML models)
+
+nvs,          data, nvs,      ,         64K,
+phy_init,     data, phy,      ,         4K,
+factory,      app,  factory,  ,         4M,

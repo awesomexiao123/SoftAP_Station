@@ -1,0 +1,61 @@
+# Kconfig for Hand Gesture Classification Model
+# Configure model selection and storage location
+
+menu "Hand Gesture Classification Model"
+
+    config FLASH_HAND_GESTURE_CLS_MOBILENETV2_0_5_S8_V1
+        bool "Include MobileNetV2 0.5x gesture model"
+        depends on !HAND_GESTURE_CLS_MODEL_IN_SDCARD
+        default y
+        help
+            Include the MobileNetV2 0.5x gesture classification model.
+            Input size: 128x128
+            Model size: ~771 KB
+
+    choice
+        prompt "Default model"
+        default HAND_GESTURE_CLS_MOBILENETV2_0_5_S8_V1
+        help
+            Select the default gesture classification model.
+
+        config HAND_GESTURE_CLS_MOBILENETV2_0_5_S8_V1
+            bool "MobileNetV2 0.5x S8 V1"
+            depends on HAND_GESTURE_CLS_MODEL_IN_SDCARD || FLASH_HAND_GESTURE_CLS_MOBILENETV2_0_5_S8_V1
+    endchoice
+
+    config DEFAULT_HAND_GESTURE_CLS_MODEL
+        int
+        default 0 if HAND_GESTURE_CLS_MOBILENETV2_0_5_S8_V1
+
+    choice
+        prompt "Model storage location"
+        default HAND_GESTURE_CLS_MODEL_IN_FLASH_RODATA
+        help
+            Where to store the gesture classification model.
+            - flash_rodata: Embedded in application binary (fastest)
+            - flash_partition: Separate flash partition
+            - sdcard: External SD card
+
+        config HAND_GESTURE_CLS_MODEL_IN_FLASH_RODATA
+            bool "Flash RODATA (embedded)"
+        config HAND_GESTURE_CLS_MODEL_IN_FLASH_PARTITION
+            bool "Flash partition"
+        config HAND_GESTURE_CLS_MODEL_IN_SDCARD
+            bool "SD card"
+    endchoice
+
+    config HAND_GESTURE_CLS_MODEL_LOCATION
+        int
+        default 0 if HAND_GESTURE_CLS_MODEL_IN_FLASH_RODATA
+        default 1 if HAND_GESTURE_CLS_MODEL_IN_FLASH_PARTITION
+        default 2 if HAND_GESTURE_CLS_MODEL_IN_SDCARD
+
+    config HAND_GESTURE_CLS_MODEL_SDCARD_DIR
+        string "SD card model directory"
+        default "models/s3" if IDF_TARGET_ESP32S3
+        default "models/p4" if IDF_TARGET_ESP32P4
+        depends on HAND_GESTURE_CLS_MODEL_IN_SDCARD
+        help
+            Directory path relative to SD card mount point.
+
+endmenu
